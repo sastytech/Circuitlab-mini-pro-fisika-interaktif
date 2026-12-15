@@ -114,8 +114,43 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# Menu Navigasi Sidebar
-menu = st.sidebar.selectbox(t["menu_label"], t["menu_options"])
+
+# =========================================================
+# SIDEBAR - NAVIGASI CIRCUITLAB MINI PRO
+# =========================================================
+st.markdown("""
+<style>
+[data-testid="stSidebar"] {
+    background-color: #102A43;
+}
+[data-testid="stSidebar"] * {
+    color: white;
+}
+[data-testid="stSidebar"] label {
+    font-weight: 600;
+}
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+    background-color: #FFFFFF;
+    color: #102A43;
+    border-radius: 8px;
+}
+[data-testid="stSidebar"] [data-baseweb="select"] * {
+    color: #102A43 !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
+st.sidebar.markdown("## ⚡ CircuitLab")
+st.sidebar.caption("Physics Learning & Simulation")
+st.sidebar.markdown("---")
+
+menu = st.sidebar.selectbox(
+    t["menu_label"],
+    t["menu_options"]
+)
+
+st.sidebar.markdown("---")
+st.sidebar.caption("© 2026 CircuitLab Mini Pro")
 
 # =========================================================
 # MENU 1: HUKUM OHM
