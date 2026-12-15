@@ -778,6 +778,145 @@ st.caption(
     "pengukuran."
 )
 
+
+# =========================================================
+# TAMBAHAN: SIMULASI RANGKAIAN LISTRIK INTERAKTIF
+# CircuitLab Mini Pro
+# =========================================================
+
+st.markdown("---")
+st.header("🔋 Virtual Lab: Simulasi Rangkaian Listrik")
+st.write(
+    "Ubah nilai tegangan baterai dan hambatan resistor "
+    "untuk melihat pengaruhnya terhadap arus listrik."
+)
+
+col_sim1, col_sim2 = st.columns(2)
+
+with col_sim1:
+    tegangan_baterai = st.slider(
+        "Tegangan Baterai (Volt)",
+        min_value=1,
+        max_value=24,
+        value=12,
+        key="clmp_sim_baterai"
+    )
+
+with col_sim2:
+    hambatan_resistor = st.slider(
+        "Hambatan Resistor (Ohm)",
+        min_value=1,
+        max_value=100,
+        value=10,
+        key="clmp_sim_resistor"
+    )
+
+# Menghitung arus berdasarkan Hukum Ohm
+arus_simulasi = tegangan_baterai / hambatan_resistor
+
+# Menghitung daya resistor
+daya_simulasi = (
+    tegangan_baterai * arus_simulasi
+)
+
+st.markdown("### Diagram Rangkaian")
+
+st.markdown(
+    f"""
+    <div style="
+        background-color:#EAF2FC;
+        padding:20px;
+        border-radius:14px;
+        text-align:center;
+        border:1px solid #B8CCE8;
+        color:#17345F;
+    ">
+        <div style="font-size:20px;font-weight:bold;">
+            🔋 BATERAI
+        </div>
+        <div style="font-size:17px;margin:8px;">
+            {tegangan_baterai} Volt
+        </div>
+        <div style="font-size:28px;">
+            ↓
+        </div>
+        <div style="
+            background-color:white;
+            padding:15px;
+            border-radius:10px;
+            display:inline-block;
+            min-width:180px;
+            border:2px solid #2457A7;
+        ">
+            <div style="font-size:22px;">▭</div>
+            <b>RESISTOR</b>
+            <div>{hambatan_resistor} Ω</div>
+        </div>
+        <div style="font-size:28px;">↓</div>
+        <div style="font-size:18px;font-weight:bold;">
+            🔄 ARUS LISTRIK
+        </div>
+        <div style="font-size:17px;">
+            {arus_simulasi:.2f} Ampere
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+st.markdown("### Hasil Simulasi")
+
+hasil1, hasil2, hasil3 = st.columns(3)
+
+hasil1.metric(
+    "Tegangan",
+    f"{tegangan_baterai} V"
+)
+
+hasil2.metric(
+    "Arus Listrik",
+    f"{arus_simulasi:.2f} A"
+)
+
+hasil3.metric(
+    "Daya Resistor",
+    f"{daya_simulasi:.2f} W"
+)
+
+st.markdown("### Persamaan yang Digunakan")
+
+st.latex(r"I = \frac{V}{R}")
+
+st.latex(r"P = V \times I")
+
+st.markdown("### Penjelasan Hasil")
+
+if arus_simulasi >= 2:
+    st.success(
+        "Arus listrik yang mengalir relatif besar "
+        "dibandingkan rentang simulasi ini. "
+        "Hal ini terjadi karena tegangan cukup besar "
+        "atau hambatan relatif kecil."
+    )
+else:
+    st.info(
+        "Arus listrik yang mengalir relatif kecil "
+        "dibandingkan rentang simulasi ini. "
+        "Hal ini dapat terjadi karena tegangan kecil "
+        "atau hambatan cukup besar."
+    )
+
+st.write(
+    f"Dengan tegangan {tegangan_baterai} Volt dan "
+    f"hambatan {hambatan_resistor} Ohm, arus yang "
+    f"dihasilkan adalah {arus_simulasi:.2f} Ampere."
+)
+
+st.caption(
+    "Simulasi ini menggunakan model rangkaian DC "
+    "sederhana dengan satu resistor ideal."
+)
+
 # Footer Informasi Hak Cipta
 st.markdown("---")
 st.markdown("<p style='text-align: center; color: gray;'>© 2026 Sasty Hijiriahni. All Rights Reserved. Independent Commercial Application.</p>", unsafe_allow_html=True)
