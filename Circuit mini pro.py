@@ -15,6 +15,257 @@ st.set_page_config(
     layout="wide"
 )
 
+
+# =========================================================
+# SISTEM AKUN PENGGUNA CIRCUITLAB MINI PRO
+# =========================================================
+
+import sqlite3
+import hashlib
+import secrets
+import os
+
+# Database akun
+DATABASE_AKUN = "circuitlab_accounts.db"
+
+def koneksi_akun():
+    return sqlite3.connect(DATABASE_AKUN)
+
+def buat_database_akun():
+    conn = koneksi_akun()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS akun (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nama TEXT NOT NULL,
+            username TEXT NOT NULL UNIQUE,
+            salt TEXT NOT NULL,
+            password_hash TEXT NOT NULL
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+def buat_hash_password(password, salt):
+    hasil = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        bytes.fromhex(salt),
+        200000
+    )
+    return hasil.hex()
+
+def daftar_akun(nama, username, password):
+    salt = secrets.token_hex(16)
+    password_hash = buat_hash_password(password, salt)
+
+    try:
+        conn = koneksi_akun()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            INSERT INTO akun
+            (nama, username, salt, password_hash)
+            VALUES (?, ?, ?, ?)
+        """, (nama, username, salt, password_hash))
+
+        conn.commit()
+        conn.close()
+        return True
+
+    except sqlite3.IntegrityError:
+        return False
+
+def periksa_login(username, password):
+    conn = koneksi_akun()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT nama, username, salt, password_hash
+        FROM akun
+        WHERE username = ?
+    """, (username,))
+
+    data = cursor.fetchone()
+    conn.close()
+
+    if data is None:
+        return None
+
+    nama, username_db, salt, hash_db = data
+    hash_masuk = buat_hash_password(password, salt)
+
+    if secrets.compare_digest(hash_masuk, hash_db):
+        return {
+            "nama": nama,
+            "username": username_db
+        }
+
+    return None
+
+# Membuat database jika belum tersedia
+buat_database_akun()
+
+# Status login
+if "clmp_user" not in st.session_state:
+    st.session_state["clmp_user"] = None
+
+# Tampilan saat belum login
+if st.session_state["clmp_user"] is None:
+
+    st.markdown("---")
+    st.title("🔐 CircuitLab Mini Pro")
+    st.subheader("Selamat Datang!")
+    st.write(
+        "Silakan masuk ke akun atau buat akun baru "
+        "untuk menggunakan aplikasi."
+    )
+
+    tab_login, tab_daftar = st.tabs([
+        "🔑 Login",
+        "📝 Daftar Akun"
+    ])
+
+    with tab_login:
+
+        st.markdown("### Masuk ke Akun")
+
+        with st.form("clmp_form_login"):
+
+            username_login = st.text_input(
+                "Username",
+                key="clmp_username_login"
+            )
+
+            password_login = st.text_input(
+                "Password",
+                type="password",
+                key="clmp_password_login"
+            )
+
+            tombol_login = st.form_submit_button(
+                "Masuk",
+                use_container_width=True
+            )
+
+        if tombol_login:
+
+            pengguna = periksa_login(
+                username_login.strip(),
+                password_login
+            )
+
+            if pengguna:
+                st.session_state["clmp_user"] = pengguna
+                st.rerun()
+            else:
+                st.error(
+                    "Username atau password tidak sesuai."
+                )
+
+    with tab_daftar:
+
+        st.markdown("### Buat Akun Baru")
+
+        with st.form("clmp_form_daftar"):
+
+            nama_baru = st.text_input(
+                "Nama lengkap",
+                key="clmp_nama_baru"
+            )
+
+            username_baru = st.text_input(
+                "Buat username",
+                key="clmp_username_baru"
+            )
+
+            password_baru = st.text_input(
+                "Buat password",
+                type="password",
+                key="clmp_password_baru"
+            )
+
+            konfirmasi_password = st.text_input(
+                "Ulangi password",
+                type="password",
+                key="clmp_konfirmasi_password"
+            )
+
+            tombol_daftar = st.form_submit_button(
+                "Daftar Sekarang",
+                use_container_width=True
+            )
+
+        if tombol_daftar:
+
+            if not nama_baru.strip() or not username_baru.strip():
+                st.warning(
+                    "Nama dan username harus diisi."
+                )
+
+            elif len(username_baru.strip()) < 4:
+                st.warning(
+                    "Username minimal 4 karakter."
+                )
+
+            elif len(password_baru) < 8:
+                st.warning(
+                    "Password minimal 8 karakter."
+                )
+
+            elif password_baru != konfirmasi_password:
+                st.error(
+                    "Konfirmasi password tidak sama."
+                )
+
+            else:
+
+                berhasil = daftar_akun(
+                    nama_baru.strip(),
+                    username_baru.strip(),
+                    password_baru
+                )
+
+                if berhasil:
+                    st.success(
+                        "Akun berhasil dibuat. "
+                        "Silakan masuk melalui menu Login."
+                    )
+                else:
+                    st.error(
+                        "Username sudah digunakan. "
+                        "Silakan gunakan username lain."
+                    )
+
+    st.caption(
+        "Jaga kerahasiaan password akun kamu."
+    )
+
+    # Menghentikan aplikasi sampai pengguna login
+    st.stop()
+
+# Tampilan pengguna yang sudah login
+else:
+
+    st.sidebar.markdown("---")
+    st.sidebar.success(
+        "👤 Pengguna: "
+        + st.session_state["clmp_user"]["nama"]
+    )
+
+    if st.sidebar.button(
+        "🚪 Logout",
+        key="clmp_tombol_logout"
+    ):
+        st.session_state["clmp_user"] = None
+        st.rerun()
+
+    st.sidebar.caption(
+        "Akun CircuitLab Mini Pro"
+    )
+
 # =========================================================
 # PILIHAN BAHASA (LANGUAGE SELECTION)
 # =========================================================
@@ -1025,6 +1276,392 @@ else:
 st.caption(
     "Grafik dibuat berdasarkan persamaan Hukum Ohm "
     "untuk rangkaian DC sederhana."
+)
+
+
+# =========================================================
+# TAMBAHAN: KUIS INTERAKTIF DAN PENILAIAN OTOMATIS
+# CircuitLab Mini Pro
+# =========================================================
+
+st.markdown("---")
+st.header("📝 Kuis Interaktif Fisika")
+st.write(
+    "Uji pemahamanmu tentang Hukum Ohm, rangkaian listrik, "
+    "daya listrik, dan arus bolak-balik."
+)
+
+soal_kuis = [
+    {
+        "soal": "1. Sebuah resistor memiliki hambatan 5 Ω dan dialiri arus 2 A. Berapakah tegangannya?",
+        "opsi": [
+            "A. 2 Volt",
+            "B. 5 Volt",
+            "C. 10 Volt",
+            "D. 15 Volt"
+        ],
+        "jawaban": "C. 10 Volt",
+        "pembahasan": "Hukum Ohm: V = I × R = 2 × 5 = 10 Volt."
+    },
+    {
+        "soal": "2. Bagaimana sifat arus pada rangkaian seri?",
+        "opsi": [
+            "A. Arus berbeda pada setiap resistor",
+            "B. Arus sama pada setiap resistor",
+            "C. Tegangan selalu nol",
+            "D. Hambatan total selalu nol"
+        ],
+        "jawaban": "B. Arus sama pada setiap resistor",
+        "pembahasan": "Rangkaian seri hanya memiliki satu jalur arus, sehingga arus yang melewati setiap komponen sama."
+    },
+    {
+        "soal": "3. Dua resistor 10 Ω dan 20 Ω disusun seri. Berapa hambatan totalnya?",
+        "opsi": [
+            "A. 5 Ω",
+            "B. 10 Ω",
+            "C. 20 Ω",
+            "D. 30 Ω"
+        ],
+        "jawaban": "D. 30 Ω",
+        "pembahasan": "Hambatan seri dijumlahkan: Rtotal = 10 + 20 = 30 Ω."
+    },
+    {
+        "soal": "4. Sebuah alat menggunakan tegangan 12 V dan arus 3 A. Berapa dayanya?",
+        "opsi": [
+            "A. 4 Watt",
+            "B. 15 Watt",
+            "C. 36 Watt",
+            "D. 48 Watt"
+        ],
+        "jawaban": "C. 36 Watt",
+        "pembahasan": "Daya listrik: P = V × I = 12 × 3 = 36 Watt."
+    },
+    {
+        "soal": "5. Jika frekuensi arus AC adalah 50 Hz, berapa periodenya?",
+        "opsi": [
+            "A. 0,01 sekon",
+            "B. 0,02 sekon",
+            "C. 0,5 sekon",
+            "D. 50 sekon"
+        ],
+        "jawaban": "B. 0,02 sekon",
+        "pembahasan": "Periode: T = 1/f = 1/50 = 0,02 sekon."
+    },
+    {
+        "soal": "6. Apa yang terjadi pada arus jika hambatan diperbesar dan tegangan tetap?",
+        "opsi": [
+            "A. Arus semakin besar",
+            "B. Arus semakin kecil",
+            "C. Arus selalu tetap",
+            "D. Tegangan menjadi nol"
+        ],
+        "jawaban": "B. Arus semakin kecil",
+        "pembahasan": "Berdasarkan I = V/R, jika tegangan tetap dan hambatan meningkat, arus akan menurun."
+    },
+    {
+        "soal": "7. Satuan SI untuk kuat arus listrik adalah ...",
+        "opsi": [
+            "A. Volt",
+            "B. Ohm",
+            "C. Watt",
+            "D. Ampere"
+        ],
+        "jawaban": "D. Ampere",
+        "pembahasan": "Kuat arus listrik memiliki satuan SI Ampere (A)."
+    },
+    {
+        "soal": "8. Pada rangkaian paralel, besaran yang sama pada setiap cabang adalah ...",
+        "opsi": [
+            "A. Tegangan",
+            "B. Arus",
+            "C. Hambatan",
+            "D. Daya"
+        ],
+        "jawaban": "A. Tegangan",
+        "pembahasan": "Pada rangkaian paralel, setiap cabang terhubung pada dua titik yang sama sehingga tegangannya sama."
+    },
+    {
+        "soal": "9. Energi listrik dapat dihitung menggunakan persamaan ...",
+        "opsi": [
+            "A. E = P × t",
+            "B. E = V/R",
+            "C. E = I/R",
+            "D. E = R × t"
+        ],
+        "jawaban": "A. E = P × t",
+        "pembahasan": "Energi listrik adalah daya dikalikan waktu, yaitu E = P × t."
+    },
+    {
+        "soal": "10. Bentuk gelombang tegangan AC sinusoidal berubah terhadap ...",
+        "opsi": [
+            "A. Massa dan gaya",
+            "B. Waktu",
+            "C. Luas permukaan",
+            "D. Volume benda"
+        ],
+        "jawaban": "B. Waktu",
+        "pembahasan": "Tegangan AC sinusoidal berubah secara periodik terhadap waktu."
+    }
+]
+
+# Form agar jawaban dikirim sekaligus
+with st.form("clmp_form_kuis"):
+
+    jawaban_pengguna = []
+
+    for nomor, soal in enumerate(soal_kuis):
+        st.markdown(f"**{soal['soal']}**")
+
+        jawaban = st.radio(
+            "Pilih jawaban:",
+            soal["opsi"],
+            index=None,
+            key=f"clmp_jawaban_kuis_{nomor}"
+        )
+
+        jawaban_pengguna.append(jawaban)
+        st.markdown("---")
+
+    tombol_kuis = st.form_submit_button(
+        "📊 Periksa Jawaban dan Lihat Nilai",
+        use_container_width=True
+    )
+
+if tombol_kuis:
+
+    jumlah_benar = 0
+
+    for nomor, soal in enumerate(soal_kuis):
+        if jawaban_pengguna[nomor] == soal["jawaban"]:
+            jumlah_benar += 1
+
+    nilai_kuis = jumlah_benar * 10
+
+    st.markdown("## 📋 Hasil Kuis")
+
+    hasil_kolom1, hasil_kolom2 = st.columns(2)
+
+    hasil_kolom1.metric(
+        "Nilai Akhir",
+        f"{nilai_kuis}/100"
+    )
+
+    hasil_kolom2.metric(
+        "Jawaban Benar",
+        f"{jumlah_benar}/10"
+    )
+
+    if nilai_kuis >= 80:
+        st.success(
+            "Sangat baik! Kamu sudah memahami sebagian besar "
+            "materi kelistrikan."
+        )
+    elif nilai_kuis >= 60:
+        st.info(
+            "Cukup baik! Pelajari kembali beberapa materi "
+            "yang masih belum dikuasai."
+        )
+    else:
+        st.warning(
+            "Ayo belajar kembali. Baca materi pembelajaran "
+            "dan coba kerjakan kuis sekali lagi."
+        )
+
+    st.markdown("### Pembahasan Setiap Soal")
+
+    for nomor, soal in enumerate(soal_kuis):
+
+        st.markdown(f"**{soal['soal']}**")
+
+        if jawaban_pengguna[nomor] == soal["jawaban"]:
+            st.success(
+                f"Jawaban kamu benar: {soal['jawaban']}"
+            )
+        else:
+            st.error(
+                f"Jawaban kamu: "
+                f"{jawaban_pengguna[nomor] or 'Belum dijawab'}"
+            )
+            st.info(
+                f"Jawaban yang benar: {soal['jawaban']}"
+            )
+
+        st.write(f"Pembahasan: {soal['pembahasan']}")
+        st.markdown("---")
+
+    st.caption(
+        "Nilai dihitung berdasarkan jumlah jawaban benar. "
+        "Setiap soal memiliki bobot 10 poin."
+    )
+
+
+# =========================================================
+# TAMBAHAN: RIWAYAT HASIL BELAJAR DAN DASHBOARD PENGGUNA
+# CircuitLab Mini Pro
+# =========================================================
+
+import csv
+import os
+from datetime import datetime
+
+st.markdown("---")
+st.header("📊 Dashboard dan Riwayat Hasil Belajar")
+
+# Menyimpan hasil kuis sementara ke session
+if tombol_kuis:
+    st.session_state["clmp_pending_score"] = nilai_kuis
+    st.session_state["clmp_pending_correct"] = jumlah_benar
+
+# Lokasi file penyimpanan
+file_riwayat = "riwayat_kuis_circuitlab.csv"
+
+# Membuat file jika belum tersedia
+if not os.path.exists(file_riwayat):
+    with open(file_riwayat, "w", newline="", encoding="utf-8") as file:
+        penulis = csv.writer(file)
+        penulis.writerow([
+            "Nama Peserta",
+            "Nilai",
+            "Jawaban Benar",
+            "Tanggal dan Waktu"
+        ])
+
+# Form penyimpanan nilai
+if "clmp_pending_score" in st.session_state:
+
+    st.subheader("💾 Simpan Hasil Kuis")
+
+    with st.form("clmp_simpan_riwayat"):
+
+        nama_peserta = st.text_input(
+            "Masukkan nama peserta:",
+            placeholder="Contoh: Andi"
+        )
+
+        simpan_hasil = st.form_submit_button(
+            "Simpan Hasil Kuis",
+            use_container_width=True
+        )
+
+    if simpan_hasil:
+
+        if nama_peserta.strip() == "":
+            st.warning("Silakan masukkan nama terlebih dahulu.")
+
+        else:
+            tanggal_sekarang = datetime.now().strftime(
+                "%d-%m-%Y %H:%M:%S"
+            )
+
+            with open(
+                file_riwayat,
+                "a",
+                newline="",
+                encoding="utf-8"
+            ) as file:
+
+                penulis = csv.writer(file)
+
+                penulis.writerow([
+                    nama_peserta.strip(),
+                    st.session_state["clmp_pending_score"],
+                    st.session_state["clmp_pending_correct"],
+                    tanggal_sekarang
+                ])
+
+            del st.session_state["clmp_pending_score"]
+            del st.session_state["clmp_pending_correct"]
+
+            st.success("Hasil kuis berhasil disimpan!")
+
+# Membaca data riwayat
+data_riwayat = []
+
+with open(
+    file_riwayat,
+    "r",
+    newline="",
+    encoding="utf-8"
+) as file:
+
+    pembaca = csv.DictReader(file)
+    data_riwayat = list(pembaca)
+
+st.markdown("### 📚 Riwayat Pengerjaan Kuis")
+
+if len(data_riwayat) > 0:
+
+    # Menghitung statistik nilai
+    semua_nilai = [
+        int(data["Nilai"]) for data in data_riwayat
+    ]
+
+    rata_rata = sum(semua_nilai) / len(semua_nilai)
+    nilai_tertinggi = max(semua_nilai)
+
+    kolom1, kolom2, kolom3 = st.columns(3)
+
+    kolom1.metric(
+        "Jumlah Pengerjaan",
+        len(data_riwayat)
+    )
+
+    kolom2.metric(
+        "Rata-rata Nilai",
+        f"{rata_rata:.1f}"
+    )
+
+    kolom3.metric(
+        "Nilai Tertinggi",
+        nilai_tertinggi
+    )
+
+    st.markdown("#### Daftar Hasil Peserta")
+
+    st.dataframe(
+        data_riwayat[::-1],
+        use_container_width=True,
+        hide_index=True
+    )
+
+    st.markdown("#### Grafik Perkembangan Nilai")
+
+    nama_grafik = [
+        data["Nama Peserta"] + " (" + str(i + 1) + ")"
+        for i, data in enumerate(data_riwayat)
+    ]
+
+    nilai_grafik = [
+        int(data["Nilai"]) for data in data_riwayat
+    ]
+
+    fig_riwayat, ax_riwayat = plt.subplots(figsize=(9, 4))
+
+    ax_riwayat.bar(nama_grafik, nilai_grafik)
+
+    ax_riwayat.set_xlabel("Peserta")
+    ax_riwayat.set_ylabel("Nilai")
+    ax_riwayat.set_title("Riwayat Nilai Kuis")
+
+    ax_riwayat.set_ylim(0, 100)
+    ax_riwayat.grid(axis="y", alpha=0.3)
+
+    plt.xticks(rotation=30, ha="right")
+    st.pyplot(fig_riwayat)
+    plt.close(fig_riwayat)
+
+else:
+
+    st.info(
+        "Belum ada hasil kuis yang tersimpan. "
+        "Kerjakan kuis terlebih dahulu, kemudian simpan hasilnya."
+    )
+
+st.caption(
+    "Penyimpanan versi ini menggunakan file CSV lokal. "
+    "Data pada aplikasi online dapat hilang ketika server "
+    "diatur ulang. Untuk penyimpanan permanen dan banyak "
+    "pengguna, diperlukan database atau layanan penyimpanan cloud."
 )
 
 # Footer Informasi Hak Cipta
