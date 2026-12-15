@@ -1511,7 +1511,7 @@ st.header("📊 Dashboard dan Riwayat Hasil Belajar")
 if tombol_kuis:
     st.session_state["clmp_pending_score"] = nilai_kuis
     st.session_state["clmp_pending_correct"] = jumlah_benar
-        st.session_state["clmp_pending_username"] = st.session_state["clmp_user"]["username"]
+    st.session_state["clmp_pending_username"] = st.session_state["clmp_user"]["username"]
     st.session_state["clmp_pending_nama"] = st.session_state["clmp_user"]["nama"]
 
 # Lokasi file penyimpanan
