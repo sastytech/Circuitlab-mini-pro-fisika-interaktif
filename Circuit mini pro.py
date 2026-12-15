@@ -124,6 +124,98 @@ if st.session_state["clmp_user"] is None:
     )
 
     tab_login, tab_daftar = st.tabs([
+
+        
+# ==========================================================
+# DESAIN MODERN HALAMAN LOGIN CIRCUITLAB MINI PRO
+# ==========================================================
+
+st.markdown("""
+<style>
+
+/* Latar belakang area utama */
+.stApp {
+    background: linear-gradient(135deg, #F2F7FF 0%, #E8F1FF 100%);
+}
+
+/* Judul halaman login */
+.login-header {
+    background: linear-gradient(120deg, #102A43, #2457A7, #087EAB);
+    padding: 30px;
+    border-radius: 18px;
+    margin: 10px 0 25px 0;
+    color: white;
+    box-shadow: 0 8px 25px rgba(16, 42, 67, 0.18);
+    text-align: center;
+}
+
+.login-header h1 {
+    color: white;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.login-header p {
+    color: #E5EEFF;
+    font-size: 15px;
+}
+
+/* Kotak formulir */
+div[data-testid="stForm"] {
+    background: white;
+    padding: 25px;
+    border: 1px solid #D9E5F5;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(20, 60, 110, 0.08);
+}
+
+/* Kotak input */
+div[data-testid="stTextInput"] input {
+    border-radius: 9px;
+    border: 1px solid #B8CCE5;
+    background-color: #F8FAFD;
+    color: #17345F;
+}
+
+/* Tombol */
+.stButton > button,
+div[data-testid="stFormSubmitButton"] button {
+    background: linear-gradient(120deg, #2457A7, #087EAB);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-weight: bold;
+    padding: 10px 18px;
+    transition: 0.2s;
+}
+
+.stButton > button:hover,
+div[data-testid="stFormSubmitButton"] button:hover {
+    background: #17345F;
+    color: white;
+    border: none;
+}
+
+/* Tab login dan daftar */
+button[data-baseweb="tab"] {
+    color: #17345F;
+    font-weight: bold;
+}
+
+/* Teks */
+.stApp, .stApp p, .stApp label {
+    color: #17345F;
+}
+
+</style>
+
+<div class="login-header">
+    <h1>⚡ CircuitLab Mini Pro</h1>
+    <p>Interactive Physics & Electrical Circuit Learning Platform</p>
+    <p>Belajar • Simulasi • Eksperimen • Pahami Fisika</p>
+</div>
+""", unsafe_allow_html=True)
+
         "🔑 Login",
         "📝 Daftar Akun"
     ])
