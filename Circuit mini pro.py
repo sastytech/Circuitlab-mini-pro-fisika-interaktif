@@ -1511,6 +1511,8 @@ st.header("📊 Dashboard dan Riwayat Hasil Belajar")
 if tombol_kuis:
     st.session_state["clmp_pending_score"] = nilai_kuis
     st.session_state["clmp_pending_correct"] = jumlah_benar
+        st.session_state["clmp_pending_username"] = st.session_state["clmp_user"]["username"]
+    st.session_state["clmp_pending_nama"] = st.session_state["clmp_user"]["nama"]
 
 # Lokasi file penyimpanan
 file_riwayat = "riwayat_kuis_circuitlab.csv"
@@ -1663,6 +1665,69 @@ st.caption(
     "diatur ulang. Untuk penyimpanan permanen dan banyak "
     "pengguna, diperlukan database atau layanan penyimpanan cloud."
 )
+
+
+# ==========================================================
+# TAHAP 12 - DASHBOARD PENGGUNA CIRCUITLAB MINI PRO
+# ==========================================================
+
+st.markdown("---")
+st.header("🏠 Dashboard Pengguna")
+
+# Mengambil nama pengguna yang sedang login
+pengguna_aktif = st.session_state.get("clmp_user", {})
+nama_pengguna = pengguna_aktif.get("nama", "Pengguna")
+
+st.markdown(f"""
+<div style="
+    background: linear-gradient(120deg, #102A43, #2457A7);
+    padding: 25px;
+    border-radius: 15px;
+    color: white;
+    margin-bottom: 20px;
+">
+    <h2 style="color:white;">Selamat Datang, {nama_pengguna}!</h2>
+    <p style="color:#E5EEFF;">
+        Selamat belajar dan bereksperimen dengan CircuitLab Mini Pro.
+    </p>
+</div>
+""", unsafe_allow_html=True)
+
+# Ringkasan fitur
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric("Kalkulator", "4 Fitur")
+
+with col2:
+    st.metric("Materi", "4 Topik")
+
+with col3:
+    st.metric("Kuis", "10 Soal")
+
+st.subheader("📚 Fitur Pembelajaran")
+
+fitur = [
+    ("⚡ Kalkulator Hukum Ohm", "Menghitung tegangan, arus, dan hambatan listrik."),
+    ("🔌 Rangkaian Resistor", "Mempelajari rangkaian seri dan paralel."),
+    ("💡 Daya dan Energi", "Menghitung daya serta energi listrik."),
+    ("〰️ Gelombang AC", "Melihat bentuk gelombang arus bolak-balik."),
+    ("📖 Materi Fisika", "Mempelajari konsep dasar kelistrikan."),
+    ("🧪 Virtual Lab", "Melakukan simulasi sederhana rangkaian listrik."),
+    ("📊 Grafik", "Mengamati hubungan antarbesaran listrik."),
+    ("📝 Kuis", "Menguji pemahaman materi kelistrikan.")
+]
+
+for nama_fitur, deskripsi in fitur:
+    with st.expander(nama_fitur):
+        st.write(deskripsi)
+
+st.info(
+    "Gunakan menu navigasi aplikasi untuk membuka kalkulator, "
+    "materi pembelajaran, simulasi, grafik, dan kuis."
+)
+
+st.caption("CircuitLab Mini Pro | Interactive Physics Learning Platform")
 
 # Footer Informasi Hak Cipta
 st.markdown("---")
