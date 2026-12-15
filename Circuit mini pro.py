@@ -498,6 +498,286 @@ st.info(
     "CircuitLab Mini Pro."
 )
 
+
+# =========================================================
+# TAMBAHAN: PENJELASAN OTOMATIS HASIL PERHITUNGAN
+# CircuitLab Mini Pro
+# =========================================================
+
+st.markdown("---")
+st.header("🧠 Analisis dan Penjelasan Otomatis")
+st.write(
+    "Masukkan nilai pada simulasi berikut untuk mendapatkan "
+    "hasil perhitungan dan penjelasan konsep fisikanya."
+)
+
+jenis_analisis = st.selectbox(
+    "Pilih jenis perhitungan:",
+    [
+        "Hukum Ohm",
+        "Hambatan Seri dan Paralel",
+        "Daya Listrik",
+        "Gelombang Arus AC"
+    ],
+    key="clmp_jenis_analisis"
+)
+
+# ---------------------------------------------------------
+# 1. ANALISIS HUKUM OHM
+# ---------------------------------------------------------
+
+if jenis_analisis == "Hukum Ohm":
+
+    st.subheader("⚡ Analisis Hukum Ohm")
+
+    tegangan_ohm = st.number_input(
+        "Masukkan tegangan (Volt):",
+        min_value=0.0,
+        value=12.0,
+        step=1.0,
+        key="clmp_tegangan_ohm"
+    )
+
+    hambatan_ohm = st.number_input(
+        "Masukkan hambatan (Ohm):",
+        min_value=0.1,
+        value=6.0,
+        step=1.0,
+        key="clmp_hambatan_ohm"
+    )
+
+    arus_ohm = tegangan_ohm / hambatan_ohm
+
+    st.latex(r"I = \frac{V}{R}")
+
+    st.metric("Kuat Arus Listrik", f"{arus_ohm:.2f} A")
+
+    st.info(
+        f"Tegangan sebesar {tegangan_ohm:.2f} V "
+        f"diberikan pada hambatan {hambatan_ohm:.2f} Ω."
+    )
+
+    st.success(
+        f"Hasilnya, arus yang mengalir adalah "
+        f"{arus_ohm:.2f} Ampere."
+    )
+
+    st.write(
+        "Artinya, setiap detik terdapat muatan listrik "
+        "yang mengalir melalui penghantar. Semakin besar "
+        "tegangan, arus akan semakin besar jika hambatan tetap."
+    )
+
+# ---------------------------------------------------------
+# 2. ANALISIS RANGKAIAN SERI DAN PARALEL
+# ---------------------------------------------------------
+
+elif jenis_analisis == "Hambatan Seri dan Paralel":
+
+    st.subheader("🔌 Analisis Hambatan Rangkaian")
+
+    jenis_rangkaian = st.radio(
+        "Pilih susunan resistor:",
+        ["Seri", "Paralel"],
+        horizontal=True,
+        key="clmp_jenis_rangkaian"
+    )
+
+    r1 = st.number_input(
+        "Hambatan pertama (Ω):",
+        min_value=0.1,
+        value=10.0,
+        step=1.0,
+        key="clmp_r1"
+    )
+
+    r2 = st.number_input(
+        "Hambatan kedua (Ω):",
+        min_value=0.1,
+        value=20.0,
+        step=1.0,
+        key="clmp_r2"
+    )
+
+    r3 = st.number_input(
+        "Hambatan ketiga (Ω):",
+        min_value=0.1,
+        value=30.0,
+        step=1.0,
+        key="clmp_r3"
+    )
+
+    if jenis_rangkaian == "Seri":
+
+        total_r = r1 + r2 + r3
+
+        st.latex(
+            r"R_{total} = R_1 + R_2 + R_3"
+        )
+
+        st.metric("Hambatan Total", f"{total_r:.2f} Ω")
+
+        st.success(
+            f"Hambatan total rangkaian seri adalah "
+            f"{total_r:.2f} Ohm."
+        )
+
+        st.write(
+            "Pada rangkaian seri, hambatan total merupakan "
+            "jumlah seluruh hambatan. Arus yang mengalir "
+            "pada setiap resistor memiliki nilai yang sama."
+        )
+
+    else:
+
+        total_r = 1 / (
+            (1 / r1) + (1 / r2) + (1 / r3)
+        )
+
+        st.latex(
+            r"\frac{1}{R_{total}} = "
+            r"\frac{1}{R_1} + "
+            r"\frac{1}{R_2} + "
+            r"\frac{1}{R_3}"
+        )
+
+        st.metric("Hambatan Total", f"{total_r:.2f} Ω")
+
+        st.success(
+            f"Hambatan total rangkaian paralel adalah "
+            f"{total_r:.2f} Ohm."
+        )
+
+        st.write(
+            "Pada rangkaian paralel, arus terbagi ke beberapa "
+            "cabang. Tegangan pada setiap cabang memiliki "
+            "nilai yang sama. Hambatan totalnya lebih kecil "
+            "daripada hambatan terkecil pada cabang."
+        )
+
+# ---------------------------------------------------------
+# 3. ANALISIS DAYA LISTRIK
+# ---------------------------------------------------------
+
+elif jenis_analisis == "Daya Listrik":
+
+    st.subheader("💡 Analisis Daya Listrik")
+
+    tegangan_daya = st.number_input(
+        "Masukkan tegangan (Volt):",
+        min_value=0.0,
+        value=220.0,
+        step=10.0,
+        key="clmp_tegangan_daya"
+    )
+
+    arus_daya = st.number_input(
+        "Masukkan kuat arus (Ampere):",
+        min_value=0.0,
+        value=2.0,
+        step=0.5,
+        key="clmp_arus_daya"
+    )
+
+    daya = tegangan_daya * arus_daya
+
+    st.latex(r"P = V \times I")
+
+    st.metric("Daya Listrik", f"{daya:.2f} Watt")
+
+    st.success(
+        f"Daya listrik yang digunakan adalah "
+        f"{daya:.2f} Watt."
+    )
+
+    st.write(
+        "Artinya, alat listrik menggunakan atau mengubah "
+        "energi sebesar nilai daya tersebut setiap detik. "
+        "Semakin besar daya, semakin besar energi yang "
+        "digunakan dalam waktu yang sama."
+    )
+
+    waktu_daya = st.number_input(
+        "Masukkan lama penggunaan (sekon):",
+        min_value=0.0,
+        value=10.0,
+        step=1.0,
+        key="clmp_waktu_daya"
+    )
+
+    energi = daya * waktu_daya
+
+    st.latex(r"E = P \times t")
+
+    st.metric("Energi Listrik", f"{energi:.2f} Joule")
+
+    st.write(
+        f"Selama {waktu_daya:.2f} sekon, energi yang "
+        f"digunakan adalah {energi:.2f} Joule."
+    )
+
+# ---------------------------------------------------------
+# 4. ANALISIS GELOMBANG ARUS AC
+# ---------------------------------------------------------
+
+elif jenis_analisis == "Gelombang Arus AC":
+
+    st.subheader("〰️ Analisis Gelombang Arus AC")
+
+    frekuensi_ac = st.number_input(
+        "Masukkan frekuensi (Hz):",
+        min_value=0.1,
+        value=50.0,
+        step=1.0,
+        key="clmp_frekuensi_ac"
+    )
+
+    tegangan_maks = st.number_input(
+        "Masukkan tegangan maksimum (Volt):",
+        min_value=0.0,
+        value=311.0,
+        step=10.0,
+        key="clmp_tegangan_maks"
+    )
+
+    periode_ac = 1 / frekuensi_ac
+    tegangan_efektif = tegangan_maks / (2 ** 0.5)
+
+    st.latex(r"T = \frac{1}{f}")
+
+    st.metric("Periode Gelombang", f"{periode_ac:.4f} sekon")
+
+    st.latex(r"V_{rms} = \frac{V_{max}}{\sqrt{2}}")
+
+    st.metric(
+        "Tegangan Efektif (RMS)",
+        f"{tegangan_efektif:.2f} Volt"
+    )
+
+    st.success(
+        f"Frekuensi {frekuensi_ac:.2f} Hz menghasilkan "
+        f"periode {periode_ac:.4f} sekon."
+    )
+
+    st.write(
+        f"Tegangan efektif gelombang tersebut adalah "
+        f"{tegangan_efektif:.2f} Volt."
+    )
+
+    st.write(
+        "Artinya, satu gelombang menyelesaikan satu siklus "
+        "dalam waktu sesuai nilai periodenya. Tegangan RMS "
+        "merupakan nilai tegangan AC yang setara dengan "
+        "tegangan DC dalam menghasilkan daya pada beban resistif."
+    )
+
+st.caption(
+    "Catatan: Hasil perhitungan menggunakan model dan "
+    "persamaan dasar fisika. Hasil dapat berbeda pada "
+    "rangkaian nyata karena toleransi komponen dan kondisi "
+    "pengukuran."
+)
+
 # Footer Informasi Hak Cipta
 st.markdown("---")
 st.markdown("<p style='text-align: center; color: gray;'>© 2026 Sasty Hijiriahni. All Rights Reserved. Independent Commercial Application.</p>", unsafe_allow_html=True)
