@@ -115,27 +115,47 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 
+
 # =========================================================
 # SIDEBAR - NAVIGASI CIRCUITLAB MINI PRO
 # =========================================================
 st.markdown("""
 <style>
+/* Latar sidebar */
 [data-testid="stSidebar"] {
-    background-color: #102A43;
+    background-color: #EAF2FC;
 }
-[data-testid="stSidebar"] * {
-    color: white;
+
+/* Warna tulisan sidebar */
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] span,
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3 {
+    color: #17345F !important;
 }
-[data-testid="stSidebar"] label {
-    font-weight: 600;
+
+/* Judul sidebar */
+[data-testid="stSidebar"] h2 {
+    font-weight: 800;
 }
+
+/* Kotak pilihan menu */
 [data-testid="stSidebar"] [data-baseweb="select"] > div {
     background-color: #FFFFFF;
-    color: #102A43;
+    border: 1px solid #B7CCE8;
     border-radius: 8px;
 }
+
+/* Tulisan pilihan menu */
 [data-testid="stSidebar"] [data-baseweb="select"] * {
-    color: #102A43 !important;
+    color: #17345F !important;
+}
+
+/* Warna menu saat diarahkan */
+[data-testid="stSidebar"] [data-baseweb="select"] > div:hover {
+    border-color: #2457A7;
 }
 </style>
 """, unsafe_allow_html=True)
