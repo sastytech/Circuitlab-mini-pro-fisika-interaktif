@@ -337,6 +337,167 @@ elif menu == t["menu_options"][3]:
     
     st.pyplot(fig)
 
+
+# =========================================================
+# TAMBAHAN: PUSAT MATERI PEMBELAJARAN FISIKA
+# CircuitLab Mini Pro
+# =========================================================
+
+st.markdown("---")
+st.header("📚 Pusat Materi Pembelajaran Fisika")
+st.write(
+    "Pelajari konsep dasar listrik, rumus, simbol, "
+    "satuan, dan contoh perhitungan."
+)
+
+materi_pilihan = st.selectbox(
+    "Pilih materi yang ingin dipelajari:",
+    [
+        "Hukum Ohm",
+        "Rangkaian Seri dan Paralel",
+        "Daya dan Energi Listrik",
+        "Gelombang Arus Bolak-Balik (AC)"
+    ],
+    key="pilihan_materi_fisika"
+)
+
+if materi_pilihan == "Hukum Ohm":
+    st.subheader("1. Hukum Ohm")
+    st.write(
+        "Hukum Ohm menjelaskan hubungan antara tegangan, "
+        "kuat arus, dan hambatan listrik. Arus yang mengalir "
+        "akan semakin besar jika tegangan meningkat, dengan "
+        "hambatan tetap."
+    )
+
+    st.latex(r"V = I \times R")
+
+    st.markdown("""
+    **Keterangan simbol:**
+    - V = Tegangan listrik (Volt)
+    - I = Kuat arus listrik (Ampere)
+    - R = Hambatan listrik (Ohm)
+
+    **Contoh soal:**
+
+    Sebuah resistor memiliki hambatan 10 Ω dan dialiri
+    arus sebesar 2 A. Berapakah tegangannya?
+    """)
+
+    st.latex(r"V = 2 \times 10 = 20\ \text{Volt}")
+    st.success("Jadi, tegangan listrik adalah 20 Volt.")
+
+elif materi_pilihan == "Rangkaian Seri dan Paralel":
+    st.subheader("2. Rangkaian Seri dan Paralel")
+
+    st.markdown("""
+    **Rangkaian Seri**
+
+    Resistor disusun secara berurutan dalam satu jalur.
+    Arus yang mengalir melalui setiap resistor sama.
+
+    Rumus hambatan total:
+    """)
+    st.latex(r"R_{total} = R_1 + R_2 + R_3 + \cdots")
+
+    st.markdown("""
+    **Rangkaian Paralel**
+
+    Resistor disusun pada beberapa cabang.
+    Tegangan pada setiap cabang sama.
+    
+    Rumus hambatan total:
+    """)
+    st.latex(
+        r"\frac{1}{R_{total}} = "
+        r"\frac{1}{R_1} + \frac{1}{R_2} + "
+        r"\frac{1}{R_3} + \cdots"
+    )
+
+    st.markdown("""
+    **Keterangan simbol:**
+    - R_total = Hambatan total (Ω)
+    - R₁, R₂, R₃ = Hambatan masing-masing resistor (Ω)
+
+    **Contoh soal:**
+
+    Tiga resistor 10 Ω, 20 Ω, dan 30 Ω disusun seri.
+    """)
+    st.latex(r"R_{total} = 10 + 20 + 30 = 60\ \Omega")
+    st.success("Hambatan total rangkaian seri adalah 60 Ω.")
+
+elif materi_pilihan == "Daya dan Energi Listrik":
+    st.subheader("3. Daya dan Energi Listrik")
+
+    st.write(
+        "Daya listrik adalah laju penggunaan atau perubahan "
+        "energi listrik setiap satuan waktu."
+    )
+
+    st.markdown("**Rumus daya listrik:**")
+    st.latex(r"P = V \times I")
+    st.latex(r"P = I^2 \times R")
+    st.latex(r"P = \frac{V^2}{R}")
+
+    st.markdown("**Rumus energi listrik:**")
+    st.latex(r"E = P \times t")
+
+    st.markdown("""
+    **Keterangan simbol:**
+    - P = Daya listrik (Watt)
+    - V = Tegangan (Volt)
+    - I = Kuat arus (Ampere)
+    - R = Hambatan (Ohm)
+    - E = Energi listrik (Joule)
+    - t = Waktu (sekon)
+
+    **Contoh soal:**
+
+    Sebuah alat listrik menggunakan tegangan 220 V
+    dan arus 2 A. Berapakah dayanya?
+    """)
+
+    st.latex(r"P = 220 \times 2 = 440\ \text{Watt}")
+    st.success("Daya listrik alat tersebut adalah 440 Watt.")
+
+elif materi_pilihan == "Gelombang Arus Bolak-Balik (AC)":
+    st.subheader("4. Gelombang Arus Bolak-Balik (AC)")
+
+    st.write(
+        "Arus bolak-balik atau Alternating Current (AC) "
+        "adalah arus listrik yang arah dan nilainya berubah "
+        "secara periodik terhadap waktu."
+    )
+
+    st.markdown("**Persamaan tegangan AC sinusoidal:**")
+    st.latex(r"v(t) = V_{max}\sin(2\pi f t)")
+
+    st.markdown("**Hubungan frekuensi dan periode:**")
+    st.latex(r"T = \frac{1}{f}")
+
+    st.markdown("""
+    **Keterangan simbol:**
+    - v(t) = Tegangan sesaat (Volt)
+    - V_max = Tegangan maksimum (Volt)
+    - f = Frekuensi (Hertz)
+    - T = Periode (sekon)
+    - t = Waktu (sekon)
+
+    **Contoh soal:**
+
+    Jika frekuensi gelombang AC adalah 50 Hz,
+    berapakah periodenya?
+    """)
+
+    st.latex(r"T = \frac{1}{50} = 0{,}02\ \text{s}")
+    st.success("Periode gelombang AC adalah 0,02 sekon.")
+
+st.info(
+    "Materi ini merupakan ringkasan konsep dasar untuk "
+    "mendampingi penggunaan kalkulator dan simulasi "
+    "CircuitLab Mini Pro."
+)
+
 # Footer Informasi Hak Cipta
 st.markdown("---")
 st.markdown("<p style='text-align: center; color: gray;'>© 2026 Sasty Hijiriahni. All Rights Reserved. Independent Commercial Application.</p>", unsafe_allow_html=True)
