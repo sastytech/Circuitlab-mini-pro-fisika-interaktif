@@ -917,6 +917,116 @@ st.caption(
     "sederhana dengan satu resistor ideal."
 )
 
+
+# =========================================================
+# TAMBAHAN: GRAFIK HUBUNGAN TEGANGAN, ARUS, DAN HAMBATAN
+# CircuitLab Mini Pro
+# =========================================================
+
+st.markdown("---")
+st.header("📈 Grafik Hubungan Besaran Listrik")
+
+st.write(
+    "Amati bagaimana perubahan tegangan dan hambatan "
+    "memengaruhi kuat arus berdasarkan Hukum Ohm."
+)
+
+jenis_grafik = st.selectbox(
+    "Pilih hubungan yang ingin diamati:",
+    [
+        "Tegangan terhadap Arus",
+        "Hambatan terhadap Arus"
+    ],
+    key="clmp_pilihan_grafik"
+)
+
+fig_grafik, ax_grafik = plt.subplots(figsize=(9, 4.5))
+
+if jenis_grafik == "Tegangan terhadap Arus":
+
+    hambatan_grafik = st.slider(
+        "Atur hambatan tetap (Ω):",
+        min_value=1,
+        max_value=100,
+        value=10,
+        key="clmp_grafik_hambatan"
+    )
+
+    daftar_tegangan = np.linspace(0, 24, 100)
+    daftar_arus = daftar_tegangan / hambatan_grafik
+
+    ax_grafik.plot(
+        daftar_tegangan,
+        daftar_arus,
+        linewidth=2.5,
+        label="I = V/R"
+    )
+
+    ax_grafik.set_xlabel("Tegangan (Volt)")
+    ax_grafik.set_ylabel("Arus (Ampere)")
+    ax_grafik.set_title(
+        "Hubungan Tegangan terhadap Arus"
+    )
+
+    ax_grafik.grid(True, alpha=0.3)
+    ax_grafik.legend()
+
+    st.pyplot(fig_grafik)
+    plt.close(fig_grafik)
+
+    st.latex(r"I = \frac{V}{R}")
+
+    st.info(
+        f"Pada hambatan tetap {hambatan_grafik} Ω, "
+        "arus bertambah secara sebanding dengan tegangan. "
+        "Grafik berbentuk garis lurus."
+    )
+
+else:
+
+    tegangan_grafik = st.slider(
+        "Atur tegangan tetap (V):",
+        min_value=1,
+        max_value=24,
+        value=12,
+        key="clmp_grafik_tegangan"
+    )
+
+    daftar_hambatan = np.linspace(1, 100, 100)
+    daftar_arus = tegangan_grafik / daftar_hambatan
+
+    ax_grafik.plot(
+        daftar_hambatan,
+        daftar_arus,
+        linewidth=2.5,
+        label="I = V/R"
+    )
+
+    ax_grafik.set_xlabel("Hambatan (Ohm)")
+    ax_grafik.set_ylabel("Arus (Ampere)")
+    ax_grafik.set_title(
+        "Hubungan Hambatan terhadap Arus"
+    )
+
+    ax_grafik.grid(True, alpha=0.3)
+    ax_grafik.legend()
+
+    st.pyplot(fig_grafik)
+    plt.close(fig_grafik)
+
+    st.latex(r"I = \frac{V}{R}")
+
+    st.info(
+        f"Pada tegangan tetap {tegangan_grafik} V, "
+        "semakin besar hambatan maka semakin kecil "
+        "arus listrik yang mengalir."
+    )
+
+st.caption(
+    "Grafik dibuat berdasarkan persamaan Hukum Ohm "
+    "untuk rangkaian DC sederhana."
+)
+
 # Footer Informasi Hak Cipta
 st.markdown("---")
 st.markdown("<p style='text-align: center; color: gray;'>© 2026 Sasty Hijiriahni. All Rights Reserved. Independent Commercial Application.</p>", unsafe_allow_html=True)
